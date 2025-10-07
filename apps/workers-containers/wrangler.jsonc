@@ -45,8 +45,10 @@
 	// "services": [{ "binding": "MY_SERVICE", "service": "my-service" }]
 	"containers": [
 		{
+			
 			"class_name": "MyContainer",
-			"image": "./Dockerfile",
+			"image_build_context": "../../go",
+			"image": "../../go/Dockerfile",
 			"max_instances": 10
 		}
 	],

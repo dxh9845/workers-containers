@@ -46,7 +46,14 @@ app.get("/container/:id", async (c) => {
   const id = c.req.param("id");
   const containerId = c.env.MY_CONTAINER.idFromName(`/container/${id}`);
   const container = c.env.MY_CONTAINER.get(containerId);
-  return await container.fetch(c.req.raw);
+  const req = new Request("https://localhost:8080/proto.greet.v1.GreetService/Greet", {
+    method: "POST",
+    body: JSON.stringify({name: "Sweetie"}),
+    headers: {
+      "Content-Type": 'application/json',
+    }
+  })
+  return await container.fetch(req);
 });
 
 // Demonstrate error handling - this route forces a panic in the container
