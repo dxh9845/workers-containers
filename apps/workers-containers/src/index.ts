@@ -1,5 +1,11 @@
 import { Container, getContainer, getRandom } from "@cloudflare/containers";
 import { Hono } from "hono";
+// Import service definition that you want to connect to.
+import { GreetService } from "./gen/proto/greet/v1/greet_pb"
+import { createConnectTransport } from "@connectrpc/connect-web";
+import { createClient } from "@connectrpc/connect";
+import { universalServerRequestFromFetch } from "@connectrpc/connect/protocol";
+
 
 export class MyContainer extends Container<Env> {
   // Port the container listens on (default: 8080)
@@ -53,7 +59,28 @@ app.get("/container/:id", async (c) => {
       "Content-Type": 'application/json',
     }
   })
-  return await container.fetch(req);
+
+  // The transport defines what type of endpoint we're hitting.
+// In our example we'll be communicating with a Connect endpoint.
+// If your endpoint only supports gRPC-web, make sure to use
+// `createGrpcWebTransport` instead.
+const transport = createConnectTransport({
+  baseUrl: "http://localhost:8080",
+  fetch: async (req, init) => {
+    if (init && init.redirect) {
+      console.log("FIX REDIRECT")
+      init.redirect = "manual"
+    }
+    return await container.fetch(req, init)
+  },
+});
+
+  // Here we make the client itself, combining the service
+  // definition with the transport.
+  const client = createClient(GreetService, transport)
+  const res = await client.greet({ name: "DOG" })
+  console.log(res)
+  return Response.json(res)
 });
 
 // Demonstrate error handling - this route forces a panic in the container
