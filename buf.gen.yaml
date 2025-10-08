@@ -1,0 +1,29 @@
+version: v2
+plugins:
+  # protoc-gen-connect-go
+  - local: 
+      - go
+      - tool
+      - connectrpc.com/connect/cmd/protoc-gen-connect-go
+    out: modules/proto/gen
+    opt: paths=source_relative
+  - local:
+      - go
+      - tool
+      - google.golang.org/protobuf/cmd/protoc-gen-go
+    out: modules/proto/gen
+    opt: paths=source_relative
+  - local:
+      - pnpm
+      - dlx
+      - '@bufbuild/protoc-gen-es'
+    out: ./packages/acme-protogen/gen
+    include_imports: true
+    opt: "target=ts"
+  - local:
+      - pnpm
+      - dlx
+      - '@bufbuild/protoc-gen-es'
+    out: ./apps/workers-containers/src/gen
+    include_imports: true
+    opt: "target=ts"
